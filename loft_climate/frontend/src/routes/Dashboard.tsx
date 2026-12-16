@@ -1,6 +1,7 @@
 import { useDashboardState } from "../api/hooks";
 import { ActionPanel } from "../components/ActionPanel";
 import { BlindStateControl } from "../components/BlindStateControl";
+import { HeatingPanel } from "../components/HeatingPanel";
 import { WindowStateControl } from "../components/WindowStateControl";
 import { NextActionsPanel } from "../components/NextActionsPanel";
 import { WeatherStrip } from "../components/WeatherStrip";
@@ -24,6 +25,7 @@ export function Dashboard() {
   return (
     <div className="space-y-4">
       <ActionPanel rec={data.recommendations} currentState={data.current_state} />
+      <HeatingPanel />
       <BlindStateControl />
       <WindowStateControl />
       <NextActionsPanel actions={data.next_actions} />

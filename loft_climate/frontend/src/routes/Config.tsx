@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { useConfig } from "../api/hooks";
 import { ComfortBandsForm } from "../components/ComfortBandsForm";
+import { HeatingScheduleForm } from "../components/HeatingScheduleForm";
 import { OutdoorCalibrationCard } from "../components/OutdoorCalibrationCard";
 import { Card } from "../_shared/Card";
 
@@ -48,6 +49,8 @@ export function Config() {
           <p className="text-primary uppercase tracking-label font-bold">Could not load /api/config.</p>
         </Card>
       )}
+
+      <HeatingScheduleForm />
 
       <ComfortBandsForm />
 

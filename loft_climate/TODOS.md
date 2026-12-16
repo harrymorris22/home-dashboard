@@ -50,7 +50,8 @@ flag in `engine.combine()`.
 reserves the route at 501. Phase 2 needs it live.
 
 **Depends on.** `HomeAssistantSensorSource` impl + a HA service-call
-client.
+client. *(v0.22: `HAClient.call_service` now exists and is used by the
+heating controller; the blind side still needs wiring.)*
 
 ## T4 — Richer stack-effect physics (Phase 3 quality)
 
