@@ -1,7 +1,7 @@
 import useSWR from "swr";
 
-import { fetcher } from "./client";
-import type { HistoryResponse, StateResponse } from "./types";
+import { api, fetcher } from "./client";
+import type { HeatingStatus, HistoryResponse, StateResponse } from "./types";
 
 export function useDashboardState(refreshInterval = 60_000) {
   return useSWR<StateResponse>("/api/state", fetcher, { refreshInterval });
@@ -16,4 +16,10 @@ export function useHistory(days = 7) {
 
 export function useConfig() {
   return useSWR<unknown>("/api/config", fetcher);
+}
+
+export function useHeating(refreshInterval = 60_000) {
+  return useSWR<HeatingStatus>("/api/heating", (p: string) => api.get<HeatingStatus>(p), {
+    refreshInterval,
+  });
 }

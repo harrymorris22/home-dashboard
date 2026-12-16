@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     #    "downstairs":["cover.downstairs_blinds"],
     #    "bedroom":["cover.left_bedroom","cover.right_bedroom"]}
     ha_blind_entities: dict[str, list[str]] = Field(default_factory=dict)
+    # HA climate entity for the Salus iT500 (from a HACS Salus integration),
+    # e.g. "climate.salus_it500". Empty = heating runs in advise-only form
+    # and reports "entity not configured".
+    ha_heating_entity: str = ""
 
     # Web Push (Phase 2.5).
     vapid_subject: str = "mailto:harrymorris22@gmail.com"

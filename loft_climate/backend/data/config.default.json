@@ -28,5 +28,19 @@
   "air":     {"suppress_purge_aqi_above": 3},
   "engine":  {"tie_breaker": "no_change", "log_recommendations": true, "dwell_minutes": 20, "stale_after_minutes": 90},
   "solar":   {"uvi_high": 6, "uvi_moderate": 3},
-  "outdoor": {"correction": "sensor_bias_corrected", "microclimate_baseline_c": 1.5, "clearness_floor": 0.15, "fit_window_days": 30, "fit_interval_days": 7}
+  "outdoor": {"correction": "sensor_bias_corrected", "microclimate_baseline_c": 1.5, "clearness_floor": 0.15, "fit_window_days": 30, "fit_interval_days": 7},
+  "heating": {
+    "mode": "advise",
+    "blocks": [
+      {"label": "Day",   "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "start_local": "07:00", "target_c": 20.0, "sensors": ["downstairs"], "combine": "average", "fallback": "thermostat"},
+      {"label": "Night", "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "start_local": "21:00", "target_c": 19.0, "sensors": ["bedroom"],    "combine": "average", "fallback": "thermostat"}
+    ],
+    "hysteresis_c": 0.3,
+    "min_on_minutes": 10,
+    "min_off_minutes": 10,
+    "call_heat_setpoint_c": 28.0,
+    "idle_setpoint_c": 7.0,
+    "sensor_stale_minutes": 30,
+    "min_write_interval_minutes": 5
+  }
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.22.0
+
+- Heating schedule for the Salus iT500. Schedule blocks (days, start time,
+  target) each choose which thermometer(s) count: any zone sensor or the
+  iT500's own reading, combined as the average or the coldest, with a
+  fallback sensor and a fail-safe that hands control back to the iT500
+  when everything is stale.
+- Modes: off / advise (default, never writes) / control (sets the iT500
+  high to call for heat and low to stop, rate-limited).
+- Dashboard **Heating** card with the active block, the sensor readings,
+  what the iT500 is or would be set to, and a timed **Boost**.
+- Config page **Heating schedule** editor.
+- New API: `GET /api/heating`, `POST`/`DELETE /api/heating/override`.
+- New add-on option `ha_heating_entity`.
+- `HAClient.call_service` is the first write path into HA (also unblocks
+  TODO T3).
+
 ## 0.21.0
 
 - Outdoor breakdown in the WeatherStrip. Alongside the main "Outdoor

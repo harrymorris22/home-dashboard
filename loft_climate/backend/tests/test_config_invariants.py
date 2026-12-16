@@ -105,3 +105,38 @@ def test_notifications_transition_window_upper_bound():
     payload.setdefault("notifications", {})["transition_window_minutes"] = 999
     with pytest.raises(ValidationError):
         ConfigV1.model_validate(payload)
+
+
+def test_config_without_heating_section_still_loads():
+    payload = _config_dict()
+    del payload["heating"]
+    cfg = ConfigV1.model_validate(payload)
+    assert cfg.heating.mode == "advise"
+    assert cfg.heating.blocks == []
+
+
+def test_heating_setpoint_invariant():
+    payload = _config_dict()
+    payload["heating"]["idle_setpoint_c"] = 30.0
+    payload["heating"]["call_heat_setpoint_c"] = 28.0
+    with pytest.raises(ValidationError):
+        ConfigV1.model_validate(payload)
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"start_local": "25:00"},
+        {"days": []},
+        {"days": ["mon", "mon"]},
+        {"sensors": []},
+        {"sensors": ["kitchen"]},
+        {"target_c": 40},
+        {"fallback": "garage"},
+    ],
+)
+def test_heating_block_validation(patch):
+    payload = _config_dict()
+    payload["heating"]["blocks"][0].update(patch)
+    with pytest.raises(ValidationError):
+        ConfigV1.model_validate(payload)

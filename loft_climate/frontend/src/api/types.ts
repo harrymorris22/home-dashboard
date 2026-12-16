@@ -126,3 +126,70 @@ export type HistoryResponse = {
     reasoning: string;
   }>;
 };
+
+// --- Heating (v0.22) ------------------------------------------------------
+
+export type HeatingSource = ZoneId | "thermostat";
+export const HEATING_SOURCES: HeatingSource[] = [...ZONE_IDS, "thermostat"];
+export const HEATING_SOURCE_LABEL: Record<HeatingSource, string> = {
+  mezzanine: "Office",
+  downstairs: "Downstairs",
+  ceiling_apex: "Ceiling apex",
+  bedroom: "Bedroom",
+  thermostat: "iT500",
+};
+
+export type DayId = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+export const DAY_IDS: DayId[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+export type HeatingMode = "off" | "advise" | "control";
+
+export type HeatingBlock = {
+  label: string;
+  days: DayId[];
+  start_local: string;
+  target_c: number;
+  sensors: HeatingSource[];
+  combine: "average" | "coldest";
+  fallback: HeatingSource | null;
+};
+
+export type HeatingConfig = {
+  mode: HeatingMode;
+  blocks: HeatingBlock[];
+  hysteresis_c: number;
+  min_on_minutes: number;
+  min_off_minutes: number;
+  call_heat_setpoint_c: number;
+  idle_setpoint_c: number;
+  sensor_stale_minutes: number;
+  min_write_interval_minutes: number;
+};
+
+export type HeatingStatus = {
+  ts: string;
+  mode: HeatingMode;
+  heat_on: boolean | null;
+  desired_setpoint_c: number;
+  target_c: number | null;
+  measured_c: number | null;
+  sources_used: HeatingSource[];
+  used_fallback: boolean;
+  failsafe: boolean;
+  block: { label: string; sensors: HeatingSource[]; started_at: string } | null;
+  next_change: { at: string; label: string; target_c: number } | null;
+  override: { target_c: number; expires_at: string } | null;
+  reasons: string[];
+  thermostat: {
+    entity_id: string | null;
+    configured: boolean;
+    available: boolean;
+    current_c: number | null;
+    setpoint_c: number | null;
+    hvac_mode: string | null;
+  };
+  would_write: boolean;
+  last_write_at: string | null;
+  last_written_setpoint_c: number | null;
+  last_error: string | null;
+};

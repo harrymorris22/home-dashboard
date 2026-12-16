@@ -194,6 +194,85 @@ class Outdoor(BaseModel):
     fit_interval_days: int = Field(default=7, ge=1, le=30)
 
 
+def _check_hhmm(v: str) -> str:
+    if not re.fullmatch(r"\d{2}:\d{2}", v):
+        raise ValueError(f"time must be HH:MM, got {v!r}")
+    h, m = v.split(":")
+    if not (0 <= int(h) < 24 and 0 <= int(m) < 60):
+        raise ValueError(f"time out of range: {v!r}")
+    return v
+
+
+DAY_IDS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+DayId = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+# A heating source is one of the zone sensors, or "thermostat" — the iT500's
+# own built-in reading (the HA climate entity's current_temperature).
+HeatingSource = Literal["mezzanine", "downstairs", "ceiling_apex", "bedroom", "thermostat"]
+
+
+class HeatingBlock(BaseModel):
+    """One schedule block. Runs from ``start_local`` on each of ``days``
+    until the next block starts (which may be the next day)."""
+
+    label: str = ""
+    days: list[DayId] = Field(min_length=1)
+    start_local: str
+    target_c: float = Field(ge=5.0, le=30.0)
+    sensors: list[HeatingSource] = Field(min_length=1)
+    combine: Literal["average", "coldest"] = "average"
+    fallback: HeatingSource | None = None
+
+    @field_validator("start_local")
+    @classmethod
+    def _hhmm(cls, v: str) -> str:
+        return _check_hhmm(v)
+
+    @model_validator(mode="after")
+    def _unique(self) -> HeatingBlock:
+        if len(set(self.days)) != len(self.days):
+            raise ValueError("days must not repeat")
+        if len(set(self.sensors)) != len(self.sensors):
+            raise ValueError("sensors must not repeat")
+        return self
+
+
+class Heating(BaseModel):
+    """Schedule-driven heating via the iT500 (HA climate entity).
+
+    mode:
+      - ``off``: controller does nothing.
+      - ``advise``: computes decisions and shows them; never writes to HA.
+      - ``control``: writes ``climate.set_temperature`` to the iT500.
+
+    The add-on calls for heat by setting the iT500 to ``call_heat_setpoint_c``
+    and stops it with ``idle_setpoint_c`` — the iT500's own sensor is
+    effectively bypassed in favour of the block's chosen sensors.
+    """
+
+    mode: Literal["off", "advise", "control"] = "advise"
+    blocks: list[HeatingBlock] = Field(default_factory=list)
+    hysteresis_c: float = Field(default=0.3, ge=0.05, le=2.0)
+    min_on_minutes: int = Field(default=10, ge=0, le=120)
+    min_off_minutes: int = Field(default=10, ge=0, le=120)
+    call_heat_setpoint_c: float = Field(default=28.0, ge=5.0, le=35.0)
+    idle_setpoint_c: float = Field(default=7.0, ge=5.0, le=35.0)
+    sensor_stale_minutes: int = Field(default=30, ge=5, le=240)
+    min_write_interval_minutes: int = Field(default=5, ge=1, le=60)
+
+    @model_validator(mode="after")
+    def _invariants(self) -> Heating:
+        if self.idle_setpoint_c >= self.call_heat_setpoint_c:
+            raise ValueError("idle_setpoint_c must be < call_heat_setpoint_c")
+        seen: set[tuple[str, str]] = set()
+        for b in self.blocks:
+            for d in b.days:
+                key = (d, b.start_local)
+                if key in seen:
+                    raise ValueError(f"two heating blocks start at {d} {b.start_local}")
+                seen.add(key)
+        return self
+
+
 class ConfigV1(BaseModel):
     version: Literal[1] = 1
     location: Location
@@ -210,6 +289,7 @@ class ConfigV1(BaseModel):
     solar: Solar
     outdoor: Outdoor = Field(default_factory=Outdoor)
     notifications: Notifications = Field(default_factory=Notifications)
+    heating: Heating = Field(default_factory=Heating)
 
     @model_validator(mode="after")
     def _zones_complete(self) -> ConfigV1:

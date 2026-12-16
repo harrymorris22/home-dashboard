@@ -27,6 +27,7 @@ mapping = {
     "ha_outdoor_entities":       "HA_OUTDOOR_ENTITIES",
     "ha_sunshine_entity":        "HA_SUNSHINE_ENTITY",
     "ha_blind_entities":         "HA_BLIND_ENTITIES",
+    "ha_heating_entity":         "HA_HEATING_ENTITY",
     "vapid_subject":             "VAPID_SUBJECT",
     "notify_email_smtp_password":"NOTIFY_EMAIL_SMTP_PASSWORD",
     "notify_email_to":           "NOTIFY_EMAIL_TO",

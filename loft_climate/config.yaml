@@ -1,7 +1,7 @@
 name: Loft Climate Dashboard
-version: "0.21.0"
+version: "0.22.0"
 slug: loft_climate
-description: Smart climate control for a SW-facing London loft. Recommends per-zone blind positions and window open/closed states based on indoor sensors, weather, sun position, and a configurable rule engine.
+description: Smart climate control for a SW-facing London loft. Recommends per-zone blind positions and window open/closed states, and runs schedule-driven heating via a Salus iT500 based on indoor sensors, weather, sun position, and a configurable rule engine.
 arch:
   - aarch64
   - amd64
@@ -28,6 +28,7 @@ options:
   ha_outdoor_entities: {}
   ha_sunshine_entity: ""
   ha_blind_entities: {}
+  ha_heating_entity: ""
   vapid_subject: "mailto:harrymorris22@gmail.com"
   notify_email_smtp_password: ""
   notify_email_to: ""
@@ -42,6 +43,7 @@ schema:
   ha_outdoor_entities: "match(^(\\{.*\\}|)$)?"
   ha_sunshine_entity: str?
   ha_blind_entities: "match(^(\\{.*\\}|)$)?"
+  ha_heating_entity: str?
   vapid_subject: str?
   notify_email_smtp_password: str?
   notify_email_to: str?

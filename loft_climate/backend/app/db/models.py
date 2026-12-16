@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, Index, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Float, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.session import Base
@@ -149,3 +149,29 @@ class PushDedupeEntry(Base):
         DateTime(timezone=True), nullable=False
     )
     urgency: Mapped[str] = mapped_column(String(16), nullable=False)
+
+
+class HeatingOverride(Base):
+    """Manual boost: heat to ``target_c`` until ``expires_at``, ignoring the
+    schedule's target (but still using its sensors). At most one row is
+    meaningful — creating a new boost replaces the old one."""
+
+    __tablename__ = "heating_override"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    target_c: Mapped[float] = mapped_column(Float, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class HeatingState(Base):
+    """Single-row (id=1) controller memory, so minimum run times and the
+    write rate-limit survive restarts."""
+
+    __tablename__ = "heating_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    heat_on: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_write_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_written_setpoint_c: Mapped[float | None] = mapped_column(Float, nullable=True)

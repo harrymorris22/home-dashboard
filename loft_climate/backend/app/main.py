@@ -14,6 +14,7 @@ from app.api import (
     routes_blinds,
     routes_config,
     routes_ha,
+    routes_heating,
     routes_history,
     routes_outdoor,
     routes_push,
@@ -22,6 +23,7 @@ from app.api import (
     routes_windows,
 )
 from app.db.session import init_db
+from app.heating.controller import HeatingController
 from app.push.scheduler import PushScheduler
 from app.push.vapid import VapidLoadError, load_or_create
 from app.sensors.homeassistant import HAClient
@@ -61,9 +63,16 @@ async def lifespan(app: FastAPI):
         await push_scheduler.start()
     app.state.push_scheduler = push_scheduler
 
+    # Heating runs independently of push: it must keep going even when
+    # notifications are disabled.
+    heating_controller = HeatingController(ha_client)
+    await heating_controller.start()
+    app.state.heating_controller = heating_controller
+
     try:
         yield
     finally:
+        await heating_controller.stop()
         if push_scheduler is not None:
             await push_scheduler.stop()
         if ha_client is not None:
@@ -91,6 +100,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_weather.router)
     app.include_router(routes_outdoor.router)
     app.include_router(routes_ha.router)
+    app.include_router(routes_heating.router)
     app.include_router(routes_push.router)
     app.include_router(routes_blinds.router)
     app.include_router(routes_windows.router)

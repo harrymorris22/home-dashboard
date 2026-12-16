@@ -73,6 +73,28 @@ class HAClient:
             except (asyncio.CancelledError, Exception):
                 pass
 
+    async def call_service(
+        self,
+        domain: str,
+        service: str,
+        data: dict[str, Any],
+        timeout_s: float = 20.0,
+    ) -> None:
+        """Call an HA service over REST, e.g. ``climate.set_temperature``.
+
+        Raises httpx.HTTPError on transport failure or a non-2xx reply;
+        caller handles. REST rather than WS so a write never interleaves with
+        the event stream on the shared socket.
+        """
+        url = f"{self.base_url.rstrip('/')}/api/services/{quote(domain)}/{quote(service)}"
+        headers = {
+            "Authorization": f"Bearer {self.token}",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=timeout_s) as http:
+            resp = await http.post(url, headers=headers, json=data)
+            resp.raise_for_status()
+
     async def history_period(
         self,
         entity_id: str,
